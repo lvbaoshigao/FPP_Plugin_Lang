@@ -1,0 +1,7 @@
+{
+  "host_version": "6.0.0-beta3+2",
+  "files": {
+    "tools/build_plugin.py": "f9436c8e54d01bc3907ff6c8b477f3220473167a469e7a3814144b3ff1a7ca72",
+    "reference/language-strings.json": "3c757d7bb278f4b72095b3071f6de58eec52451db01a55855dfd69dc98ef9c90"
+  }
+}

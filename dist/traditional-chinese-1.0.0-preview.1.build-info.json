@@ -1,0 +1,21 @@
+{
+  "plugin_id": "io.github.lvbaoshigao.fpp.language-zh-hant",
+  "version": "1.0.0-preview.1",
+  "host_version": "6.0.0-beta3+2",
+  "package_sha256": "9a8b2b4d50f20db217c0e0b0162fa13349f49887bd5a5d377e096ad58a511075",
+  "package_bytes": 5952,
+  "generated_manifest_sha256": "f6bc7b49c605348e120cde586f30a46f11ee5f748bab35393aa0fbf8162f0037",
+  "source_sha256": {
+    "manifest.template.json": "8a37dc0f915d66be5040fe6258003003283130b2cc75c9a6de2354c417e0110e",
+    "locales/zh-Hant.json": "ed8974e095f734cfe46282081ec55ba95727bec671330f25f7ecda6e68eb6871",
+    "reference/language-strings.json": "3c757d7bb278f4b72095b3071f6de58eec52451db01a55855dfd69dc98ef9c90",
+    "sdk.lock.json": "ddd9cb32bc64734bd182123dd7b684af4fe21adab9cceaa310c171bcb925ecdf"
+  },
+  "sdk_sha256": {
+    "tools/build_plugin.py": "f9436c8e54d01bc3907ff6c8b477f3220473167a469e7a3814144b3ff1a7ca72",
+    "reference/language-strings.json": "3c757d7bb278f4b72095b3071f6de58eec52451db01a55855dfd69dc98ef9c90"
+  },
+  "python_version": "3.13.5",
+  "zlib_version": "1.3.1",
+  "repeated_sdk_builds_identical": true
+}

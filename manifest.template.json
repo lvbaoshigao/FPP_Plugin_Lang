@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "id": "io.github.lvbaoshigao.fpp.language-zh-hant",
+  "api_version": 1,
+  "app_version": "=6.0.0-beta3+2",
+  "Basic_info": {
+    "Name": "繁體中文語言包",
+    "Version": "1.0.0-preview.1",
+    "IsPreview": true,
+    "Summary": "為可擴充的 AppStrings 字串提供繁體中文翻譯。",
+    "Author": "FPP Language Pack Contributors",
+    "localizations": {
+      "zh": {
+        "Name": "繁体中文语言包",
+        "Summary": "为可扩展的 AppStrings 字符串提供繁体中文翻译。"
+      },
+      "en": {
+        "Name": "Traditional Chinese Language Pack",
+        "Summary": "Traditional Chinese translations for extensible AppStrings text."
+      },
+      "zh-Hant": {
+        "Name": "繁體中文語言包",
+        "Summary": "為可擴充的 AppStrings 字串提供繁體中文翻譯。"
+      }
+    }
+  },
+  "permissions": {
+    "files": {
+      "read": false,
+      "write": false
+    },
+    "network": []
+  },
+  "dependencies": [],
+  "languages": [
+    "zh-Hant"
+  ],
+  "required_capabilities": [
+    "plugin_languages.v1",
+    "language_packs.v1"
+  ],
+  "language_packs": [
+    {
+      "kind": "ffmpegpp.language",
+      "schema_version": 1,
+      "locale": "zh-Hant",
+      "name": "繁體中文",
+      "fallback": "zh",
+      "direction": "ltr",
+      "strings": {}
+    }
+  ]
+}
