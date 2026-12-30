@@ -1,30 +1,47 @@
-# 本地建置驗證 / Local build verification
+# 构建与复核方法
 
-This record covers t3 build tooling and the maintained translation source available on 2026-12-09. / 此紀錄涵蓋 t3 建置工具及當時已交付的實際繁體譯文。
+本页说明多语言包 `1.1.0-preview.1` 的重现方法。实际执行日期、成品指纹、测试结果及限制统一记录于 [verification.md](verification.md)，本页不沿用旧繁体中文单语言包的历史结果。
 
-- Candidate / 本地候選: io.github.lvbaoshigao.fpp.language-zh-hant, version 1.0.0-preview.1.
-- Target contract / 目標契約: FFmpeg Plus Plus 6.0.0-beta3+2, format_version=1, api_version=1.
-- Environment / 環境: Python 3.13.5, Linux; exact zlib and source fingerprints are in the generated [build-info](../dist/traditional-chinese-1.0.0-preview.1.build-info.json).
-- Package / [實際成品](../dist/traditional-chinese-1.0.0-preview.1.fppplugin): **5,952 bytes**.
-- SHA-256: **9a8b2b4d50f20db217c0e0b0162fa13349f49887bd5a5d377e096ad58a511075**.
-- Generated [root manifest](../manifest.json) embeds all 302 entries from [the maintained source](../locales/zh-Hant.json). The ZIP contains only compact root manifest.json, with a final LF, fixed SDK timestamp, and regular-file permissions.
+## 环境与入口
 
-Run from the plugin root / 從插件根目錄執行：
+需要 Python 3.9+ 标准库及已审查的 FPP plugin SDK。以下命令在本插件根目录执行：
 
-~~~sh
-python3 -B tools/build.py --sdk-root /data/home/git/FFmpeg_plus_plus/plugin_sdk
-FPP_SDK_ROOT=/data/home/git/FFmpeg_plus_plus/plugin_sdk python3 -B -m unittest discover -s tests -v
-python3 -B tools/build.py --sdk-root /data/home/git/FFmpeg_plus_plus/plugin_sdk --check --output dist/traditional-chinese-1.0.0-preview.1.fppplugin
-~~~
+```sh
+python3 -B tools/build.py
+python3 -B -m unittest discover -s tests -v
+python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+```
 
-All three commands exited **0**. The build and check each invoked the real SDK CLI twice with --self-test and compared complete package bytes. The full local suite ran **18 tests, all passed, 0 skips**, including missing/unknown keys, all four parameter templates, UTF-16 and UTF-8 budgets, exact 256 KiB manifest boundary, extra permissions, stale root manifest, tampered ZIP, portable SDK relocation, and CLI execution from another directory. The relocation case built identical bytes with the same locked SDK files in a temporary location.
+构建默认选择相邻 `../FFmpeg_plus_plus/plugin_sdk`。可用 `FPP_SDK_ROOT` 或 `--sdk-root` 覆盖；显式参数优先。三个客户端 SDK 均有受审查的指纹，可分别复核既有成品：
 
-三條命令皆以 **0** 結束；建置及自檢各自以 --self-test 呼叫真實 SDK 兩次，完整 ZIP 位元組相同。本地 **18 項測試全部通過、0 項跳過**，涵蓋缺鍵／未知鍵、四個模板、UTF-16／UTF-8 預算、256 KiB 精確邊界、權限擴張、過期根清單、成品竄改、SDK 換路徑及不同工作目錄執行。SDK 移位後生成相同位元組。
+```sh
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus/plugin_sdk --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-qt-ui-port/plugin_sdk --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-mobile_UI/plugin_sdk --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+```
 
-Documentation links, bilingual six-topic structure, build --help, and Python 3.9 syntax compatibility were also checked. A preliminary synthetic fixture exercised 13 validator checks before translations arrived; it is superseded here by the actual-source suite and is not treated as plugin acceptance evidence.
+首次使用时先运行普通构建生成根清单及成品，再执行 `--check`。SDK checkout 可以位于其他目录，指纹只约束文件内容。锁文件见 [sdk.lock.json](../sdk.lock.json)；发现新指纹时先审查差异。工具不会自行下载 SDK 或依赖。
 
-雙語說明連結、六項文件提綱、建置 --help 及 Python 3.9 語法亦已檢查。譯文完成前曾以暫存合成資料驗證 13 項校驗器測試；本紀錄採用上述實際源檔的完整回歸結果。
+## 构建保证
 
-These results validate package data and local build behavior. They do not establish final host import, language selection, fallback, enable/disable/uninstall behavior, Flutter regressions, or full SDK Schema acceptance; those belong to the downstream host verification. No host or marketplace source was modified, and no remote source URL, pushed commit, or publication is claimed.
+[tools/build.py](../tools/build.py)从脚本位置寻找插件来源，普通构建依次完成：
 
-此證據驗證資料與建置行為。最終宿主匯入、語言選擇、回退、啟停／卸載、Flutter 回歸與官方 SDK 全量 Schema 驗證由後續任務負責。本任務未修改宿主或市場，也未宣稱已有遠端來源、已推送提交或正式發佈。
+1. 校验 SDK builder 和官方键参考的已批准指纹，载入官方 302 项与额外 27 个客户端键。
+2. 读取五份 `locales/*.json`，检查精确键集合、非空字符串、重复键、占位符、UTF-16 与 UTF-8 大小限制。
+3. 将五份译文按固定顺序写入模板副本，验证版本、语言 envelope、必需能力及零权限声明。
+4. 在系统临时目录通过真实 SDK `build_plugin.py --self-test` 连续生成两个 ZIP，验证条目、清单与来源一致，比较全部字节。
+5. 再次装配来源以检测构建期间的输入变化，全部成功后原子写入生成的根清单、安装包与构建信息。
+
+默认安装包为 `dist/multilingual-1.1.0-preview.1.fppplugin`。安装 ZIP 只有紧凑的 `manifest.json`；仓库根清单为便于审查的缩进 JSON，两者内容相同。`.build-info.json` 包含插件版本、客户端声明、语言和键数、来源及 SDK 指纹、成品指纹、Python 和 zlib 版本。
+
+`--check` 复核仓库根清单，并在临时目录双重建。指定 `--output` 时还会读取既有 ZIP，与维护来源及新构建比较；不更新项目文件。普通构建的 `--output` 可指定新的 `.fppplugin` 路径。
+
+相同 SDK、Python 和 zlib 环境中的重复构建比较可以证明本轮字节一致；跨压缩库版本仍应单独比对成品。`dist/` 和 agent 工作目录不提交到 Git，验证临时副本和日志放在仓库外。
+
+## 检查范围
+
+[tests/test_tooling.py](../tests/test_tooling.py)覆盖数据完整性、占位符、权限、大小、SDK 指纹、根清单过期和 ZIP 内容等错误输入。SDK 自检验证安装包声明，不代表运行过 WASM；本包没有 WASM。宿主契约和设置测试位于 [tests/host](../tests/host)，需要相应宿主的 Flutter 测试环境。
+
+源码审查、数据回归与真实客户端执行应分别记录。Windows、Linux、macOS 原生 GUI、Android 实机、系统文件选择器、字体覆盖和放大文字排版的结果，以实际执行证据为准，不能由安装包构建成功推定。
+
+维护者修改译文、模板、兼容声明或工具后，应重建、运行适用检查，再提交维护来源和生成的 [manifest.json](../manifest.json)。

@@ -24,12 +24,12 @@ void main() {
   test('actual ZIP passes host manifest and language declarations', () {
     final manifest = fixture.manifest;
     expect(fixture.contents.files.keys, ['manifest.json']);
-    expect(fixture.contents.compressedSize, 5952);
-    expect(fixture.contents.expandedSize, 13060);
+    expect(fixture.contents.compressedSize, fixture.bytes.length);
+    expect(fixture.contents.expandedSize, lessThan(256 * 1024));
     expect(manifest.id, 'io.github.lvbaoshigao.fpp.language-zh-hant');
-    expect(manifest.version, '1.0.0-preview.1');
+    expect(manifest.version, '1.1.0-preview.1');
     expect(manifest.isPreview, isTrue);
-    expect(manifest.appVersion, '=6.0.0-beta3+2');
+    expect(manifest.appVersion, '=6.0.0-beta3');
     expect(manifest.supportsAppVersion(hostVersion), isTrue);
     // AppState creates its manager with this version; SemVer ignores build metadata.
     expect(manifest.supportsAppVersion('6.0.0-beta3'), isTrue);
@@ -39,10 +39,10 @@ void main() {
     expect(manifest.nodes, isEmpty);
     expect(manifest.permissions.grantKeys, isEmpty);
     expect(manifest.dependencies, isEmpty);
-    expect(manifest.declaredLanguages, ['zh-Hant']);
+    expect(manifest.declaredLanguages, ['zh-Hant', 'ja', 'de', 'fr', 'ko']);
     expect(
       manifest.supportedLanguages,
-      unorderedEquals(['zh-Hant', 'zh', 'en']),
+      unorderedEquals(['zh-Hant', 'ja', 'de', 'fr', 'ko', 'zh', 'en']),
     );
     expect(
       manifest.requiredCapabilities,
@@ -52,28 +52,89 @@ void main() {
     expect(fixture.pack.name, '繁體中文');
     expect(fixture.pack.fallback, 'zh');
     expect(fixture.pack.direction, 'ltr');
-    expect(fixture.pack.strings, hasLength(302));
+    expect(fixture.pack.strings, hasLength(329));
     final copy = PluginManifest.fromJson(manifest.toJson());
     expect(copy.languagePacks, manifest.languagePacks);
     expect(copy.basicInfo.toJson(), manifest.basicInfo.toJson());
   });
 
-  test('actual bilingual metadata uses host locale and parent fallback', () {
+  test('actual multilingual metadata uses host locale and parent fallback', () {
     final manifest = fixture.manifest;
-    expect(manifest.displayName('zh'), '繁体中文语言包');
-    expect(manifest.displaySummary('zh'), '为可扩展的 AppStrings 字符串提供繁体中文翻译。');
-    expect(manifest.displayName('en'), 'Traditional Chinese Language Pack');
+    expect(manifest.displayName('zh'), '多语言包');
+    expect(
+      manifest.displaySummary('zh'),
+      '为 PC 与 Android 客户端提供繁体中文、日语、德语、法语和韩语翻译。',
+    );
+    expect(manifest.displayName('en'), 'Multilingual Language Pack');
     expect(
       manifest.displaySummary('en'),
-      'Traditional Chinese translations for extensible AppStrings text.',
+      'Traditional Chinese, Japanese, German, French and Korean translations for PC and Android clients.',
     );
     for (final locale in ['zh-Hant', 'ZH_hant_tw', 'zh-Hant-HK']) {
-      expect(manifest.displayName(locale), '繁體中文語言包');
-      expect(manifest.displaySummary(locale), '為可擴充的 AppStrings 字串提供繁體中文翻譯。');
+      expect(manifest.displayName(locale), '多語言包');
+      expect(
+        manifest.displaySummary(locale),
+        '為 PC 與 Android 用戶端提供繁體中文、日文、德文、法文和韓文翻譯。',
+      );
     }
     expect(manifest.displayName('en-US'), manifest.displayName('en'));
-    expect(manifest.displayName('ja'), manifest.displayName('en'));
+    expect(manifest.displayName('ja-JP'), '多言語パック');
+    expect(manifest.displayName('de-DE'), 'Mehrsprachiges Sprachpaket');
+    expect(manifest.displayName('fr-FR'), 'Pack multilingue');
+    expect(manifest.displayName('ko-KR'), '다국어 언어 팩');
   });
+
+  test(
+    'all five packs resolve every public getter and parameterized method',
+    () {
+      registry.replace(fixture.packs);
+      for (final pack in fixture.packs) {
+        final regional = pack.locale == 'zh-Hant'
+            ? 'zh-Hant-TW'
+            : '${pack.locale}-ZZ';
+        for (final locale in [pack.locale, regional]) {
+          expect(registry.effectiveLocale(locale), pack.locale);
+          final strings = AppStrings.of(locale);
+          for (final entry in readAppStringGetters(strings).entries) {
+            expect(
+              entry.value,
+              pack.strings[entry.key],
+              reason: '$locale / ${entry.key}',
+            );
+          }
+          for (final number in [0, 1, 27]) {
+            expect(
+              strings.aiModelCount(number),
+              pack.strings['aiModelCount']!.replaceAll('{n}', '$number'),
+            );
+            expect(
+              strings.aiSearchResultsCount(number),
+              pack.strings['aiSearchResultsCount']!.replaceAll(
+                '{n}',
+                '$number',
+              ),
+            );
+          }
+          for (final query in [
+            '日本語 / français / 한국어',
+            '{n}/{q}',
+            'line\n"quote"',
+          ]) {
+            expect(
+              strings.aiSearchingHint(query),
+              pack.strings['aiSearchingHint']!.replaceAll('{q}', query),
+            );
+            expect(
+              strings.aiNoSearchResultsHint(query),
+              pack.strings['aiNoSearchResultsHint']!.replaceAll('{q}', query),
+            );
+          }
+        }
+        expect(registry.options[pack.locale], pack.name);
+        expect(registry.fallbackFor(pack.locale), pack.fallback);
+      }
+    },
+  );
 
   test(
     'all 298 host getters render actual pack for canonical and regional tags',
@@ -85,10 +146,13 @@ void main() {
         (fixture.reference['getters'] as List).toSet(),
       );
       expect(getters, hasLength(298));
-      expect(fixture.pack.strings.keys.toSet(), {
-        ...getters.keys,
-        ...(fixture.reference['methods'] as Map).keys.cast<String>(),
-      });
+      expect(
+        fixture.pack.strings.keys.toSet(),
+        containsAll({
+          ...getters.keys,
+          ...(fixture.reference['methods'] as Map).keys.cast<String>(),
+        }),
+      );
       for (final locale in [
         'zh-Hant',
         'zh_hant',

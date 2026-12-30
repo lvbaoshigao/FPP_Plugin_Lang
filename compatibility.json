@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "plugin_version": "1.1.0-preview.1",
+  "app_version": "=6.0.0-beta3",
+  "required_capabilities": [
+    "plugin_languages.v1",
+    "language_packs.v1"
+  ],
+  "locales": [
+    "zh-Hant",
+    "ja",
+    "de",
+    "fr",
+    "ko"
+  ],
+  "keys_per_locale": 329,
+  "clients": [
+    {
+      "id": "flutter-desktop",
+      "source_directory": "FFmpeg_plus_plus",
+      "version": "6.0.0-beta3",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "translation_interface": "AppStrings: 298 getters + 4 parameterized methods"
+    },
+    {
+      "id": "qt-desktop",
+      "source_directory": "FFmpeg_plus_plus-qt-ui-port",
+      "version": "6.0.0-beta3",
+      "platforms": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "translation_interface": "language_keys.inc: 90 labels / 86 distinct static keys"
+    },
+    {
+      "id": "android-native",
+      "source_directory": "FFmpeg_plus_plus-mobile_UI",
+      "version": "6.0.0-beta3",
+      "platforms": [
+        "android"
+      ],
+      "translation_interface": "LanguageKeys.kt: 283 distinct static keys + explicit navigation lookups"
+    }
+  ],
+  "limitations": [
+    "Covers all reviewed language keys, not every hardcoded UI string.",
+    "Platform lists describe source targets; see docs/verification.md for executed tests.",
+    "iOS and unrelated releases are not verified."
+  ]
+}

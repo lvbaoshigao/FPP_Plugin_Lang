@@ -19,11 +19,15 @@ class LanguageDataTests(unittest.TestCase):
         cls.manifest = data.assemble()
         cls.strings = cls.manifest["language_packs"][0]["strings"]
 
-    def test_current_sources_have_302_nonempty_keys_and_four_templates(self):
-        self.assertEqual(len(self.reference["getters"]), 298)
-        self.assertEqual(len(self.strings), 302)
+    def test_all_five_sources_have_329_nonempty_keys_and_four_templates(self):
+        self.assertEqual(len(self.reference["getters"]), 325)
         self.assertEqual(self.reference["methods"], data.METHODS)
-        data.validate_strings(self.strings, self.reference)
+        for pack in self.manifest["language_packs"]:
+            with self.subTest(locale=pack["locale"]):
+                self.assertEqual(len(pack["strings"]), 329)
+                data.validate_strings(pack["strings"], self.reference)
+                source = data.read_json(data.ROOT / "locales" / (pack["locale"] + ".json"))
+                self.assertEqual(pack["strings"], source)
 
     def test_missing_and_unknown_keys_are_rejected(self):
         missing = dict(self.strings)
@@ -81,7 +85,7 @@ class LanguageDataTests(unittest.TestCase):
     def test_full_manifest_utf8_budget_is_enforced(self):
         manifest = copy.deepcopy(self.manifest)
         localized = manifest["Basic_info"]["localizations"]
-        for letter in "abcdefghijklmnopqrstuvwxyz":
+        for letter in "abcdefghijklmnopqrstuvwxy":
             localized["a" + letter] = {"Name": "測試", "Summary": "繁" * 4096}
         with self.assertRaisesRegex(ValueError, "manifest exceeds 256 KiB"):
             data.validate_manifest(manifest, self.reference)
@@ -89,7 +93,7 @@ class LanguageDataTests(unittest.TestCase):
     def test_exact_manifest_serialization_budget_includes_final_lf(self):
         manifest = copy.deepcopy(self.manifest)
         localized = manifest["Basic_info"]["localizations"]
-        for letter in "abcdefghijklmnopqrstuvwxyz":
+        for letter in "abcdefghijklmnopqrstuvwxy":
             localized["a" + letter] = {"Name": "x", "Summary": "繁" * 4096}
         for texts in list(localized.values()):
             if len(data.pretty_bytes(manifest)) <= data.MANIFEST_BUDGET:
@@ -127,15 +131,46 @@ class LanguageDataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "capabilities"):
             data.validate_manifest(manifest, self.reference)
 
-    def test_only_traditional_interface_pack_and_bilingual_display_metadata(self):
-        self.assertEqual(self.manifest["languages"], ["zh-Hant"])
-        self.assertEqual(len(self.manifest["language_packs"]), 1)
-        self.assertEqual(self.manifest["app_version"], "=6.0.0-beta3+2")
-        self.assertTrue({"zh", "en"} <= set(self.manifest["Basic_info"]["localizations"]))
+    def test_five_interface_packs_and_all_localized_display_metadata(self):
+        self.assertEqual(self.manifest["languages"], list(data.LOCALES))
+        self.assertEqual(len(self.manifest["language_packs"]), 5)
+        self.assertEqual(self.manifest["app_version"], "=6.0.0-beta3")
+        self.assertTrue({"zh", "en", *data.LOCALES} <= set(self.manifest["Basic_info"]["localizations"]))
         manifest = copy.deepcopy(self.manifest)
         del manifest["Basic_info"]["localizations"]["en"]
         with self.assertRaisesRegex(ValueError, "display metadata"):
             data.validate_manifest(manifest, self.reference)
+
+    def test_each_locale_is_required_and_cannot_be_duplicated_or_reordered(self):
+        for index in range(5):
+            for mutation in ("missing", "duplicate", "fallback", "unknown"):
+                manifest = copy.deepcopy(self.manifest)
+                if mutation == "missing":
+                    manifest["language_packs"].pop(index)
+                elif mutation == "duplicate":
+                    manifest["language_packs"][index] = copy.deepcopy(manifest["language_packs"][(index + 1) % 5])
+                elif mutation == "fallback":
+                    manifest["language_packs"][index]["fallback"] = "fr"
+                else:
+                    manifest["language_packs"][index]["locale"] = "xx"
+                with self.subTest(index=index, mutation=mutation), self.assertRaises(ValueError):
+                    data.validate_manifest(manifest, self.reference)
+
+    def test_missing_translation_in_any_locale_is_rejected(self):
+        for index in range(5):
+            manifest = copy.deepcopy(self.manifest)
+            del manifest["language_packs"][index]["strings"]["navProjects"]
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, "missing=navProjects"):
+                data.validate_manifest(manifest, self.reference)
+
+    def test_compatibility_declaration_matches_the_delivered_manifest(self):
+        declaration = data.read_json(data.ROOT / "compatibility.json")
+        self.assertEqual(declaration["plugin_version"], self.manifest["Basic_info"]["Version"])
+        for key in ("app_version", "required_capabilities", "locales"):
+            self.assertEqual(declaration[key], self.manifest["languages" if key == "locales" else key])
+        self.assertEqual(declaration["keys_per_locale"], len(self.strings))
+        self.assertEqual({client["id"] for client in declaration["clients"]},
+                         {"flutter-desktop", "qt-desktop", "android-native"})
 
     def test_duplicate_keys_and_nonfinite_json_are_rejected(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -144,6 +179,27 @@ class LanguageDataTests(unittest.TestCase):
                 path.write_text(source, encoding="utf-8")
                 with self.subTest(source=source), self.assertRaisesRegex(ValueError, expected):
                     data.read_json(path)
+
+    def test_assembly_rejects_stale_compatibility_and_nonempty_template_packs(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for relative in ("manifest.template.json", "sdk.lock.json", "compatibility.json", "reference", "locales"):
+                source, destination = data.ROOT / relative, root / relative
+                if source.is_dir():
+                    shutil.copytree(source, destination)
+                else:
+                    shutil.copyfile(source, destination)
+            declaration = data.read_json(root / "compatibility.json")
+            declaration["plugin_version"] = "0.0.1"
+            (root / "compatibility.json").write_bytes(data.pretty_bytes(declaration))
+            with self.assertRaisesRegex(ValueError, "compatibility declaration"):
+                data.assemble(root)
+            shutil.copyfile(data.ROOT / "compatibility.json", root / "compatibility.json")
+            template = data.read_json(root / "manifest.template.json")
+            template["language_packs"][-1]["strings"] = {"navSettings": "stale"}
+            (root / "manifest.template.json").write_bytes(data.pretty_bytes(template))
+            with self.assertRaisesRegex(ValueError, "five empty packs"):
+                data.assemble(root)
 
     def test_generated_root_manifest_matches_source_exactly(self):
         data.check_generated_manifest(data.ROOT / "manifest.json", self.manifest)
@@ -212,7 +268,7 @@ class SDKBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "plugin"
             root.mkdir()
-            for relative in ("manifest.template.json", "sdk.lock.json", "reference", "locales", "tools"):
+            for relative in ("manifest.template.json", "sdk.lock.json", "compatibility.json", "reference", "locales", "tools"):
                 source, destination = data.ROOT / relative, root / relative
                 if source.is_dir():
                     shutil.copytree(source, destination)
@@ -224,11 +280,14 @@ class SDKBuildTests(unittest.TestCase):
             for arguments in ([], ["--check"]):
                 result = builder.subprocess.run(command + arguments, cwd=temporary, capture_output=True, text=True, timeout=60)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                self.assertIn("Passed: 302 keys", result.stdout)
+                self.assertIn("Passed: 5 locales × 329 keys", result.stdout)
             self.assertEqual(package.read_bytes(), self.package)
             info = data.read_json(package.with_suffix(".build-info.json"))
             self.assertTrue(info["repeated_sdk_builds_identical"])
             self.assertEqual(info["package_sha256"], data.sha256(self.package))
+            self.assertEqual(info["locales"], list(data.LOCALES))
+            self.assertEqual(info["keys_per_locale"], 329)
+            self.assertTrue(all("locales/" + locale + ".json" in info["source_sha256"] for locale in data.LOCALES))
 
 
 if __name__ == "__main__":

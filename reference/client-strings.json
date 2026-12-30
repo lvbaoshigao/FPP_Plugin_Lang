@@ -1,0 +1,195 @@
+{
+  "description": "Additional static language keys consumed by the Qt PC client. Official SDK reference is preserved separately.",
+  "source": "FFmpeg_plus_plus-qt-ui-port/qt_app/app/language_keys.inc",
+  "strings": {
+    "disable": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "停用",
+      "en": "Disable"
+    },
+    "about": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "关于",
+      "en": "About"
+    },
+    "menuAbout": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "关于(&A)",
+      "en": "&About"
+    },
+    "delete": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "删除",
+      "en": "Delete"
+    },
+    "refresh": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "刷新",
+      "en": "Refresh"
+    },
+    "enable": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "启用",
+      "en": "Enable"
+    },
+    "installPlugin": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "安装插件",
+      "en": "Install plugin"
+    },
+    "import": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "导入",
+      "en": "Import"
+    },
+    "export": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "导出",
+      "en": "Export"
+    },
+    "help": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "帮助",
+      "en": "Help"
+    },
+    "apply": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "应用",
+      "en": "Apply"
+    },
+    "appLanguage": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "应用语言",
+      "en": "Application language"
+    },
+    "resetDefaults": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "恢复默认值",
+      "en": "Reset defaults"
+    },
+    "pluginThemes": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "插件主题",
+      "en": "Plugin themes"
+    },
+    "pluginMarketplace": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "插件市场",
+      "en": "Plugin marketplace"
+    },
+    "pluginSettings": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "插件设置与节点",
+      "en": "Plugin settings and nodes"
+    },
+    "menuFile": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "文件(&F)",
+      "en": "File(&F)"
+    },
+    "logs": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "日志",
+      "en": "Logs"
+    },
+    "installedPlugins": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "本地插件",
+      "en": "Installed plugins"
+    },
+    "selectArea": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "框选区域",
+      "en": "Select area"
+    },
+    "checkUpdates": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "检查更新",
+      "en": "Check for updates"
+    },
+    "versionInfo": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "版本信息",
+      "en": "Version information"
+    },
+    "menuEdit": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "编辑(&E)",
+      "en": "Edit(&E)"
+    },
+    "nodeEditor": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "节点编辑器",
+      "en": "Node editor"
+    },
+    "menuView": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "视图(&V)",
+      "en": "View(&V)"
+    },
+    "configLibrary": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "配置库",
+      "en": "Configurations"
+    },
+    "home": {
+      "clients": [
+        "qt"
+      ],
+      "zh": "首页",
+      "en": "Home"
+    }
+  }
+}

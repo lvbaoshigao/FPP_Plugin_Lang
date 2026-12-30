@@ -9,7 +9,14 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_ID = "io.github.lvbaoshigao.fpp.language-zh-hant"
-HOST_VERSION = "6.0.0-beta3+2"
+HOST_VERSION = "6.0.0-beta3"
+LOCALES = {
+    "zh-Hant": ("繁體中文", "zh"),
+    "ja": ("日本語", "en"),
+    "de": ("Deutsch", "en"),
+    "fr": ("Français", "en"),
+    "ko": ("한국어", "en"),
+}
 STRINGS_BUDGET = 192 * 1024
 MANIFEST_BUDGET = 256 * 1024
 CAPABILITIES = ["plugin_languages.v1", "language_packs.v1"]
@@ -69,6 +76,15 @@ def load_reference(root=ROOT):
             len(set(getters)) != 298 or reference.get("methods") != METHODS or
             set(getters) & set(METHODS)):
         raise ValueError("expected the reviewed 298 getters and four methods")
+    # Preserve the official SDK snapshot; native clients expose additional keys.
+    extra = read_json(root / "reference" / "client-strings.json")
+    if not isinstance(extra.get("strings"), dict) or len(extra["strings"]) != 27:
+        raise ValueError("expected the reviewed 27 supplemental client keys")
+    keys = list(extra["strings"])
+    if (len(set(keys)) != len(keys) or set(keys) & (set(getters) | set(METHODS)) or
+            any(not re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", key) for key in keys)):
+        raise ValueError("invalid supplemental client keys")
+    reference["getters"] = getters + keys
     return reference
 
 
@@ -107,8 +123,8 @@ def validate_manifest(manifest, reference):
             raise ValueError(field + " must be integer 1")
     if manifest["id"] != PLUGIN_ID or manifest["app_version"] != "=" + HOST_VERSION:
         raise ValueError("plugin ID or conservative host version differs from reviewed contract")
-    if manifest["languages"] != ["zh-Hant"] or manifest["dependencies"] != []:
-        raise ValueError("declare only zh-Hant and no dependencies")
+    if manifest["languages"] != list(LOCALES) or manifest["dependencies"] != []:
+        raise ValueError("declare all five locales and no dependencies")
     capabilities = manifest["required_capabilities"]
     if not isinstance(capabilities, list) or sorted(capabilities) != sorted(CAPABILITIES):
         raise ValueError("both language capabilities are required, with no extra capabilities")
@@ -126,23 +142,25 @@ def validate_manifest(manifest, reference):
     if not re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?", basic["Version"]):
         raise ValueError("Version must be SemVer")
     localized = basic["localizations"]
-    if not isinstance(localized, dict) or not {"zh", "en"} <= set(localized) or len(localized) > 32:
-        raise ValueError("provide Chinese and English display metadata")
+    if not isinstance(localized, dict) or not {"zh", "en", *LOCALES} <= set(localized) or len(localized) > 32:
+        raise ValueError("provide Chinese, English and all five locale display metadata")
     for locale, texts in localized.items():
         if not isinstance(texts, dict) or set(texts) != {"Name", "Summary"}:
             raise ValueError("localized display metadata requires Name and Summary: " + locale)
         _text(texts["Name"], "localized Name", 120)
         _text(texts["Summary"], "localized Summary", 4096)
     packs = manifest["language_packs"]
-    if not isinstance(packs, list) or len(packs) != 1 or not isinstance(packs[0], dict):
-        raise ValueError("exactly one language envelope is required")
-    pack = packs[0]
-    envelope = {key: value for key, value in pack.items() if key != "strings"}
-    expected_envelope = {"kind": "ffmpegpp.language", "schema_version": 1,
-                         "locale": "zh-Hant", "name": "繁體中文", "fallback": "zh", "direction": "ltr"}
-    if envelope != expected_envelope or type(pack.get("schema_version")) is not int:
-        raise ValueError("unexpected language envelope")
-    validate_strings(pack.get("strings"), reference)
+    if not isinstance(packs, list) or len(packs) != len(LOCALES):
+        raise ValueError("exactly five language envelopes are required")
+    for pack, (locale, (name, fallback)) in zip(packs, LOCALES.items()):
+        if not isinstance(pack, dict):
+            raise ValueError("unexpected language envelope")
+        envelope = {key: value for key, value in pack.items() if key != "strings"}
+        expected_envelope = {"kind": "ffmpegpp.language", "schema_version": 1,
+                             "locale": locale, "name": name, "fallback": fallback, "direction": "ltr"}
+        if envelope != expected_envelope or type(pack.get("schema_version")) is not int:
+            raise ValueError("unexpected language envelope: " + locale)
+        validate_strings(pack.get("strings"), reference)
     if len(package_manifest_bytes(manifest)) > MANIFEST_BUDGET or len(pretty_bytes(manifest)) > MANIFEST_BUDGET:
         raise ValueError("manifest exceeds 256 KiB UTF-8 budget including final LF")
 
@@ -150,14 +168,29 @@ def validate_manifest(manifest, reference):
 def assemble(root=ROOT):
     reference = load_reference(root)
     template = read_json(root / "manifest.template.json")
-    if template.get("language_packs", [{}])[0].get("strings") != {}:
-        raise ValueError("template strings must stay empty; maintain translations only in locales/zh-Hant.json")
-    strings = read_json(root / "locales" / "zh-Hant.json")
-    validate_strings(strings, reference)
+    packs = template.get("language_packs", [])
+    if (not isinstance(packs, list) or len(packs) != len(LOCALES) or
+            any(not isinstance(pack, dict) or pack.get("strings") != {} for pack in packs)):
+        raise ValueError("template must contain five empty packs; maintain translations only in locales/*.json")
     manifest = copy.deepcopy(template)
     ordered_keys = reference["getters"] + list(reference["methods"])
-    manifest["language_packs"][0]["strings"] = {key: strings[key] for key in ordered_keys}
+    for pack in manifest["language_packs"]:
+        locale = pack.get("locale")
+        if locale not in LOCALES:
+            raise ValueError("unexpected template locale")
+        strings = read_json(root / "locales" / (locale + ".json"))
+        validate_strings(strings, reference)
+        pack["strings"] = {key: strings[key] for key in ordered_keys}
     validate_manifest(manifest, reference)
+    compatibility = read_json(root / "compatibility.json")
+    if (compatibility.get("plugin_version") != manifest["Basic_info"]["Version"] or
+            compatibility.get("app_version") != manifest["app_version"] or
+            compatibility.get("locales") != manifest["languages"] or
+            compatibility.get("required_capabilities") != manifest["required_capabilities"] or
+            compatibility.get("keys_per_locale") != len(ordered_keys) or
+            {client.get("id") for client in compatibility.get("clients", [])} !=
+            {"flutter-desktop", "qt-desktop", "android-native"}):
+        raise ValueError("compatibility declaration differs from manifest")
     return manifest
 
 

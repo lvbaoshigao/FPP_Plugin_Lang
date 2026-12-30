@@ -1,3 +1,11 @@
 __pycache__/
 *.py[cod]
 /dist/
+
+# Local agent state and isolated working directories are never source files.
+.agents/
+.codex/
+.claude/
+.aws/
+.worktrees/
+worktrees/

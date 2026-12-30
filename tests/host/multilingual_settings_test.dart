@@ -55,7 +55,7 @@ void main() {
     'desktop settings select actual pack and keep independent plugin locale',
     (tester) async {
       debugIsMobilePlatformOverride = false;
-      registry.replace([fixture.pack]);
+      registry.replace(fixture.packs);
       final state = SettingsState();
       state.config
         ..language = 'en'
@@ -85,6 +85,17 @@ void main() {
       final pluginMenu = find.byKey(
         const ValueKey('settings_plugin_language_menu'),
       );
+      for (final pack in fixture.packs) {
+        expect(
+          tester
+              .widget<OptionMenuBar<String>>(appMenu)
+              .items
+              .where((item) => item.value == pack.locale)
+              .single
+              .label,
+          pack.name,
+        );
+      }
       expect(
         tester
             .widget<OptionMenuBar<String>>(appMenu)
@@ -112,7 +123,7 @@ void main() {
       await select(tester, 'settings_language_menu', 'English');
       expect(state.config.language, 'en');
       expect(state.pluginLocale, 'zh-Hant');
-      expect(fixture.manifest.displayName(state.pluginLocale), '繁體中文語言包');
+      expect(fixture.manifest.displayName(state.pluginLocale), '多語言包');
       await select(
         tester,
         'settings_plugin_language_menu',
@@ -122,7 +133,7 @@ void main() {
       expect(state.pluginLocale, 'en');
       expect(
         fixture.manifest.displayName(state.pluginLocale),
-        'Traditional Chinese Language Pack',
+        'Multilingual Language Pack',
       );
       await select(tester, 'settings_language_menu', '繁體中文');
       final saved = AppConfig.fromJson(state.config.toJson());
@@ -156,7 +167,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      registry.replace([fixture.pack]);
+      registry.replace(fixture.packs);
       final state = SettingsState();
       state.config
         ..language = 'zh-Hant'
@@ -199,6 +210,16 @@ void main() {
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);
+      for (final pack in fixture.packs) {
+        await select(tester, 'settings_language_menu', pack.name);
+        expect(state.config.language, pack.locale);
+        expect(state.appLocale, pack.locale);
+        expect(
+          AppStrings.of(pack.locale).settingsTitle,
+          pack.strings['settingsTitle'],
+        );
+        expect(tester.takeException(), isNull);
+      }
       await select(tester, 'settings_language_menu', 'English');
       expect(state.config.language, 'en');
       expect(state.appLocale, 'en');

@@ -1,7 +1,12 @@
 {
-  "host_version": "6.0.0-beta3+2",
+  "host_version": "6.0.0-beta3",
   "files": {
-    "tools/build_plugin.py": "f9436c8e54d01bc3907ff6c8b477f3220473167a469e7a3814144b3ff1a7ca72",
+    "tools/build_plugin.py": "3033880c131950f3098cda7777bf9c70c1a774da5e890717a3e1d40b2d069206",
     "reference/language-strings.json": "3c757d7bb278f4b72095b3071f6de58eec52451db01a55855dfd69dc98ef9c90"
+  },
+  "compatible_files": {
+    "tools/build_plugin.py": [
+      "c1dc7aa38805955a7254fa723a3d219f05c42c33eec2fdc04e924ef5908a52ae"
+    ]
   }
 }

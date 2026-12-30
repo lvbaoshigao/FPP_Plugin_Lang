@@ -1,94 +1,77 @@
-# Traditional Chinese Language Pack
+# FFmpeg_plus_plus Multilingual Language Pack
 
-Adds **302 Traditional Chinese AppStrings translations** to FFmpeg Plus Plus: 298 getters and four parameter templates. It registers only the zh-Hant interface option, preserving the host's built-in English and Simplified Chinese. Plugin names and summaries have Chinese and English display metadata.
+Provides Traditional Chinese, Japanese, German, French and Korean translations for the FFmpeg_plus_plus PC and Android clients. Plugin version **1.1.0-preview.1** contains **329 entries per language**, or 1,645 translations in total. It covers the reviewed language interfaces; hardcoded host text outside those interfaces may still appear in Simplified Chinese or English.
 
-[繁體中文說明](README.md) · [Interface contract and source evidence (Chinese)](docs/contract.md) · [MIT license](LICENSE)
+[简体中文](README.md) · [Interface contract](docs/contract.md) · [Verification record](docs/verification.md) · [MIT license](LICENSE)
 
-The local candidate is version **1.0.0-preview.1**, ID `io.github.lvbaoshigao.fpp.language-zh-hant`, with author display name FPP Language Pack Contributors. Namespace ownership, a real HTTPS source repository, and a pushed immutable commit must be confirmed before marketplace registration.
+## Languages and clients
 
-## Install and select the language
+| Language | Display name | Locale | Fallback |
+| --- | --- | --- | --- |
+| Traditional Chinese | 繁體中文 | `zh-Hant` | Simplified Chinese `zh` |
+| Japanese | 日本語 | `ja` | English `en` |
+| German | Deutsch | `de` | English `en` |
+| French | Français | `fr` | English `en` |
+| Korean | 한국어 | `ko` | English `en` |
 
-1. Build the source as described below to obtain the .fppplugin file. Check the host version and required capabilities first.
-2. Enable the plugin system under Settings → Experimental Features, then open plugin management and import the package.
-3. Review its name, version, language contribution, and permissions. Enable it and acknowledge the host's preview-stability prompt when shown.
-4. Under Settings → Interface Language, select 繁體中文. Importing alone does not select the language.
-5. Main navigation should read 專案, 處理佇列, 設定, and 外掛. Select built-in English or Simplified Chinese to change back.
+| Client source directory | Target version | Source platform targets | Reviewed language interface |
+| --- | --- | --- | --- |
+| `FFmpeg_plus_plus` | `6.0.0-beta3` | Windows / Linux / macOS, Flutter desktop | 298 AppStrings getters and 4 parameterized methods |
+| `FFmpeg_plus_plus-qt-ui-port` | `6.0.0-beta3` | Windows / Linux / macOS, Qt desktop | 90 static labels using 86 distinct keys |
+| `FFmpeg_plus_plus-mobile_UI` | `6.0.0-beta3` | Native Kotlin Android | 283 distinct static LanguageKeys.kt keys, plus direct navigation lookups |
 
-Plugin Language independently controls plugin names, summaries, and similar display metadata. Selecting it does not switch the application interface. Disabling or uninstalling the pack, or turning off the plugin system, removes the contribution and selects an available built-in language. The host may keep the saved zh-Hant preference and restore it when the pack is enabled again.
+Each language contains the official SDK’s 302 entries and 27 additional Qt entries. Clients consume the text exposed by their own interfaces. Platform targets describe the source projects; see the [verification record](docs/verification.md) for executed checks and remaining platform validation. iOS support is not declared.
 
-If the option is missing, check the plugin-system switch, this pack's enabled state, host compatibility, and other enabled packs for the same locale. For a locale conflict, the first pack after sorting by pluginId wins; later packs do not fill its missing keys.
+The manifest uses `format_version=1` and `api_version=1`, requires `plugin_languages.v1` and `language_packs.v1`, and declares **`app_version: "=6.0.0-beta3"`**. The client must satisfy both the version constraint and required capabilities. [compatibility.json](compatibility.json) provides the same compatibility declaration as structured data.
 
-## Build and verify
+The plugin keeps its original ID, `io.github.lvbaoshigao.fpp.language-zh-hant`, so installations of the previous Traditional Chinese pack can upgrade to this multilingual pack. Its displayed name is now “Multilingual Language Pack.”
 
-Normal builds need **Python 3.9+, its standard library, and the matching FPP plugin SDK**. This package has no WASM or nodes and requires no clang, Node.js, network access, or running WASM backend. The tools download nothing and do not modify the host.
+## Install and select a language
 
-Run from this plugin directory:
+1. Build or obtain `multilingual-1.1.0-preview.1.fppplugin`.
+2. Enable the client’s plugin system, open plugin management and import the file. When upgrading the old Traditional Chinese pack, review the replacement prompt for the same ID.
+3. Check the version and language contributions, enable the pack and acknowledge the host’s preview prompt. The manifest has `IsPreview=true`; importing alone does not enable the pack or select a language.
+4. Open Application Language or Interface Language and choose 繁體中文, 日本語, Deutsch, Français or 한국어.
 
-~~~sh
-python3 -B tools/build.py --sdk-root /data/home/git/FFmpeg_plus_plus/plugin_sdk
-FPP_SDK_ROOT=/data/home/git/FFmpeg_plus_plus/plugin_sdk python3 -B -m unittest discover -s tests -v
-python3 -B tools/build.py --sdk-root /data/home/git/FFmpeg_plus_plus/plugin_sdk --check --output dist/traditional-chinese-1.0.0-preview.1.fppplugin
-~~~
+Plugin Language controls display information such as plugin names and summaries independently. Use the application language selector to change the application interface. The Qt and native Android clients store selections as `plugin:<id>/<locale>`, for example `plugin:io.github.lvbaoshigao.fpp.language-zh-hant/ja`; choose the visible name in normal use rather than editing settings manually.
 
-Replace the example absolute SDK path with your own. In PowerShell, set `$env:FPP_SDK_ROOT = 'C:\path\to\plugin_sdk'` before running the Python commands; Windows users can use `py -3` in place of `python3`.
+Disabling or removing the pack makes its contributions unavailable, and the client follows its built-in fallback rules. If options are missing, check the plugin-system switch, the pack’s enabled state, preview acknowledgement and client compatibility. Fonts are supplied by the device or selected in the host. This pack includes no fonts; choose a font with the required glyph coverage if Japanese, Korean or other text renders incorrectly.
 
-SDK resolution uses `--sdk-root` first, then `FPP_SDK_ROOT`, then the neighboring FFmpeg_plus_plus/plugin_sdk directory in the original workspace layout. The build entry point locates plugin inputs relative to itself and works from other current directories. Run test discovery from the plugin root. Fingerprints pin file contents, so moving an identical SDK checkout does not affect the build.
+## Build and check
 
-The build orders the [single maintained translation source](locales/zh-Hant.json) using the [SDK key reference](reference/language-strings.json), combines it with the [manifest template](manifest.template.json), and calls the **real SDK build_plugin.py --self-test twice**, comparing the complete ZIP bytes. Only successful validation and identical builds write the [generated root manifest](manifest.json) and dist output. Commit the root manifest with the source so marketplace tools can inspect it immediately after cloning. Regenerate it instead of editing it.
+Requires **Python 3.9+, its standard library and an FPP plugin SDK with approved fingerprints**. From the plugin root, run:
 
-The default output is `dist/traditional-chinese-1.0.0-preview.1.fppplugin`. An adjacent `traditional-chinese-1.0.0-preview.1.build-info.json` records package, source, and SDK SHA-256 fingerprints plus Python and zlib versions. Installation ZIPs contain only root manifest.json with inline strings. The official SDK fixes ZIP timestamps and file permissions. Identical Python/zlib and locked SDK environments must reproduce the same bytes; compare compression output separately across zlib versions.
+```sh
+python3 -B tools/build.py
+python3 -B -m unittest discover -s tests -v
+python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+```
 
-`--check` compares the committed root manifest and builds in a temporary directory without updating project files. Add `--output` to verify an existing package against a fresh SDK build as well. A missing or stale root manifest returns a nonzero exit status; run a normal build to regenerate it. A normal build also accepts `--output` for a custom .fppplugin destination.
+The default SDK is the neighboring `../FFmpeg_plus_plus/plugin_sdk`. Set `FPP_SDK_ROOT` or pass the higher-priority `--sdk-root` to use another location. Approved SDK fingerprints cover all three neighboring client repositories, for example:
 
-The [local regression suite](tests/test_tooling.py) deliberately removes keys and parameters, adds unknown keys and placeholders, inserts empty strings and NUL, exceeds UTF-16/UTF-8 budgets, requests permissions, changes the SDK, and tampers with ZIP contents. It checks that those errors are rejected, verifies source/manifest/package consistency, and builds with an identical SDK in a different directory. These are data and build checks. Importing the final package, selecting it, fallback, and enable/disable behavior require separate host validation.
+```sh
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-mobile_UI/plugin_sdk
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-qt-ui-port/plugin_sdk
+```
 
-Maintainer commands for the full SDK and Flutter suites are in [contract section 6](docs/contract.md#6-可執行驗證入口與驗收責任). Full SDK Schema tests additionally require jsonschema/referencing and skip when unavailable. This plugin's build and local suite need neither dependency. Record skips separately from passes. Generate any missing SDK fixtures in a writable isolated copy.
+On Windows, `py -3` can replace `python3`. In PowerShell, set `$env:FPP_SDK_ROOT = 'C:/path/to/plugin_sdk'`. Review SDK differences before changing fingerprints; changing the lock merely to bypass an error defeats the check.
 
-## Coverage and limitations
+The build validates all five key sets, nonempty translations, placeholders, manifest fields and size limits. It runs the real SDK’s `build_plugin.py --self-test` twice and compares complete ZIP bytes. Only successful validation and identical builds update:
 
-The pack covers the current 302 extensible AppStrings keys, including navigation, settings, queue controls, and parts of the AI interface. Some host screens still choose hardcoded English or Simplified Chinese text, so those areas may retain their original language.
+- [manifest.json](manifest.json), the generated host manifest to commit with the source.
+- `dist/multilingual-1.1.0-preview.1.fppplugin`, the installable package.
+- An adjacent `.build-info.json`, recording source, SDK and package fingerprints and the build environment.
 
-| Requested locale | With this pack enabled |
-| --- | --- |
-| zh-Hant | This Traditional Chinese pack |
-| zh-Hant-TW, zh-Hant-HK | Parent lookup resolves to zh-Hant |
-| ZH_hAnt_tw | Normalizes to zh-Hant-TW and uses this pack |
-| zh-TW, zh-HK | Built-in zh; the host does not infer the Hant script |
-| en, zh | Existing built-in English and Simplified Chinese |
+`--check` rebuilds in a temporary directory and checks the root manifest. With `--output`, it also verifies the existing package without updating project files. The installation ZIP contains only a root `manifest.json` with inline translations. It includes no executable code, WASM, nodes or fonts, requests no file or network permissions, and has no runtime dependencies. See the [build procedure](docs/build-verification.md).
 
-The pack declares fallback=zh and direction=ltr. The protocol falls back to built-in Simplified Chinese for an omitted key, while an empty string displays as empty. This project's complete-pack checks reject missing keys and empty translations to catch maintenance mistakes.
+## Maintenance and coverage
 
-aiModelCount and aiSearchResultsCount retain {n}; aiSearchingHint and aiNoSearchResultsHint retain {q}. The host uses literal replacement, with no ICU, plural, or printf syntax. Preserve translation line breaks, paths, proper names, and placeholders.
+Maintain translations in [zh-Hant.json](locales/zh-Hant.json), [ja.json](locales/ja.json), [de.json](locales/de.json), [fr.json](locales/fr.json) and [ko.json](locales/ko.json). Edit names, summaries and versions in [manifest.template.json](manifest.template.json), update [compatibility.json](compatibility.json) when needed, and rebuild. Do not edit the generated root manifest directly.
 
-## Compatible versions
+The [official key snapshot](reference/language-strings.json) is preserved unchanged; [additional client keys](reference/client-strings.json) are maintained separately. Interface updates should update the key set, all five translations, SDK lock, compatibility declaration and tests together. Preserve `{n}` or `{q}` in the four parameter templates; these use literal replacement rather than ICU or printf syntax. See the [interface contract](docs/contract.md).
 
-| Item | Local candidate declaration |
-| --- | --- |
-| Plugin version | 1.0.0-preview.1, IsPreview=true |
-| Target host | 6.0.0-beta3+2; app_version =6.0.0-beta3+2 |
-| Manifest/API | format_version=1, api_version=1 |
-| Required capabilities | plugin_languages.v1, language_packs.v1 |
-| Interface contribution | One zh-Hant pack, 302 keys |
-| Permissions | File read=false, write=false; network=[] |
+The pack cannot replace hardcoded client text that does not query the language interface, third-party plugins’ own text, system dialogs or all dynamically assembled messages. “329 complete entries” describes key coverage, not full translation of every page. Fonts, layout, file pickers and language switching still need validation on the corresponding client and operating system.
 
-The conservative constraint targets the development contract's host version; it makes no claim about earlier or later releases. The host ignores +build metadata when comparing versions. Other beta3 builds may satisfy the equality constraint, so host validation must also record the actual build identity. Both language capabilities are required even when the version matches.
+`dist/` and agent working directories are excluded from Git. Keep temporary verification work outside the repository. Commit maintained sources, templates, compatibility declarations, tools, tests, documentation and the regenerated root manifest.
 
-[The SDK lock](sdk.lock.json) pins the builder and language-key reference by content. If a fingerprint differs, first check that you selected the intended SDK. Do not automatically replace the lock merely to silence the error.
-
-## Update
-
-1. Edit the [translation source](locales/zh-Hant.json) for wording changes. Edit the [template](manifest.template.json) for display metadata, version, or compatibility declarations.
-2. Run the build, full local suite, and `--check --output`. Commit the source, template, and regenerated [root manifest](manifest.json). dist is ignored by default; users rebuild from source.
-3. For an SDK update, review builder, key-reference, capability, and host-interface differences. Run the official SDK suite in an isolated copy and validate the final package in the host. Then update the [reference snapshot](reference/language-strings.json), [SDK lock](sdk.lock.json), key/parameter checks, and compatibility declaration together. Print new fingerprints with the standard library, then enter reviewed values in the lock:
-
-~~~sh
-python3 -B -c 'import hashlib,pathlib,sys; p=pathlib.Path(sys.argv[1]); print(hashlib.sha256(p.read_bytes()).hexdigest())' /path/to/plugin_sdk/tools/build_plugin.py
-python3 -B -c 'import hashlib,pathlib,sys; p=pathlib.Path(sys.argv[1]); print(hashlib.sha256(p.read_bytes()).hexdigest())' /path/to/plugin_sdk/reference/language-strings.json
-~~~
-
-4. Increase Version, rebuild, and reimport the new package. Confirm the host's replacement prompt and available language before enabling it. Keep a previous package if you need to roll back.
-5. Marketplace registration must point to a real, readable HTTPS Git repository and a pushed full immutable commit, with source.path locating the plugin root. Confirm namespace ownership and manifest/version consistency before generating the market index. Remote pushes or PRs require explicit authorization. This source intentionally supplies no invented repository URL or commit.
-
-## License
-
-Translations, local tools, and documentation use the [MIT license](LICENSE). SDK reference materials are Copyright (c) 2026 lvbaoshigao; the original [MIT text](LICENSES/FPP-SDK-MIT.txt) and [attribution notice](NOTICE.md) are retained in the source. The installation ZIP contains the host manifest; licenses and instructions accompany the source distribution.
+Translations, tools and documentation use the [MIT license](LICENSE). Original SDK attribution and licensing remain in [NOTICE.md](NOTICE.md) and [LICENSES/FPP-SDK-MIT.txt](LICENSES/FPP-SDK-MIT.txt).

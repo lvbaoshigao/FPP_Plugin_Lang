@@ -8,17 +8,17 @@ import 'package:ffmpegpp_gui/plugins/plugin_manifest.dart';
 import 'package:ffmpegpp_gui/plugins/plugin_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const packageName = 'traditional-chinese-1.0.0-preview.1.fppplugin';
+const packageName = 'multilingual-1.1.0-preview.1.fppplugin';
 const expectedPackageSha256 =
-    '9a8b2b4d50f20db217c0e0b0162fa13349f49887bd5a5d377e096ad58a511075';
-const hostVersion = '6.0.0-beta3+2';
+    '7f16fbbcb99f66fd894f24e1f8902a3fd342fa67efbeda987efa3f52ec9aef4f';
+const hostVersion = '6.0.0-beta3';
 
 class HostFixture {
   HostFixture._(
     this.bytes,
     this.contents,
     this.manifest,
-    this.pack,
+    this.packs,
     this.reference,
   );
 
@@ -34,15 +34,21 @@ class HostFixture {
     // Decode the delivered ZIP with the host's strict ZIP/CRC/path validator.
     final contents = decodePluginPackage(bytes);
     final manifest = PluginManifest.fromJson(contents.manifest);
-    final pack = PluginLanguagePack.fromJson(manifest.languagePacks.single);
-    final source = jsonDecode(
-      File('$root/locales/zh-Hant.json').readAsStringSync(),
-    );
-    expect(
-      pack.strings,
-      source,
-      reason: 'ZIP translations must be the maintained source',
-    );
+    final packs = manifest.languagePacks
+        .map(PluginLanguagePack.fromJson)
+        .toList();
+    expect(packs.map((p) => p.locale), ['zh-Hant', 'ja', 'de', 'fr', 'ko']);
+    for (final pack in packs) {
+      final source = jsonDecode(
+        File('$root/locales/${pack.locale}.json').readAsStringSync(),
+      );
+      expect(
+        pack.strings,
+        source,
+        reason:
+            'ZIP translations must be the maintained source: ${pack.locale}',
+      );
+    }
     final reference = Map<String, dynamic>.from(
       jsonDecode(
         File('$root/reference/language-strings.json').readAsStringSync(),
@@ -53,12 +59,13 @@ class HostFixture {
       'ACTUAL_PACKAGE $packageName SHA256=$expectedPackageSha256 bytes=' +
           bytes.length.toString(),
     );
-    return HostFixture._(bytes, contents, manifest, pack, reference);
+    return HostFixture._(bytes, contents, manifest, packs, reference);
   }
 
   final Uint8List bytes;
   final PluginPackageContents contents;
   final PluginManifest manifest;
-  final PluginLanguagePack pack;
+  final List<PluginLanguagePack> packs;
+  PluginLanguagePack get pack => packs.first;
   final Map<String, dynamic> reference;
 }

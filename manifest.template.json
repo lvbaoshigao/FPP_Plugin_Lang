@@ -2,25 +2,41 @@
   "format_version": 1,
   "id": "io.github.lvbaoshigao.fpp.language-zh-hant",
   "api_version": 1,
-  "app_version": "=6.0.0-beta3+2",
+  "app_version": "=6.0.0-beta3",
   "Basic_info": {
-    "Name": "繁體中文語言包",
-    "Version": "1.0.0-preview.1",
+    "Name": "多语言包",
+    "Version": "1.1.0-preview.1",
     "IsPreview": true,
-    "Summary": "為可擴充的 AppStrings 字串提供繁體中文翻譯。",
+    "Summary": "为 PC 与 Android 客户端提供繁体中文、日语、德语、法语和韩语翻译。",
     "Author": "FPP Language Pack Contributors",
     "localizations": {
       "zh": {
-        "Name": "繁体中文语言包",
-        "Summary": "为可扩展的 AppStrings 字符串提供繁体中文翻译。"
+        "Name": "多语言包",
+        "Summary": "为 PC 与 Android 客户端提供繁体中文、日语、德语、法语和韩语翻译。"
       },
       "en": {
-        "Name": "Traditional Chinese Language Pack",
-        "Summary": "Traditional Chinese translations for extensible AppStrings text."
+        "Name": "Multilingual Language Pack",
+        "Summary": "Traditional Chinese, Japanese, German, French and Korean translations for PC and Android clients."
       },
       "zh-Hant": {
-        "Name": "繁體中文語言包",
-        "Summary": "為可擴充的 AppStrings 字串提供繁體中文翻譯。"
+        "Name": "多語言包",
+        "Summary": "為 PC 與 Android 用戶端提供繁體中文、日文、德文、法文和韓文翻譯。"
+      },
+      "ja": {
+        "Name": "多言語パック",
+        "Summary": "PC・Android クライアント向けの繁体字中国語、日本語、ドイツ語、フランス語、韓国語の翻訳。"
+      },
+      "de": {
+        "Name": "Mehrsprachiges Sprachpaket",
+        "Summary": "Übersetzungen für PC und Android in traditionellem Chinesisch, Japanisch, Deutsch, Französisch und Koreanisch."
+      },
+      "fr": {
+        "Name": "Pack multilingue",
+        "Summary": "Traductions en chinois traditionnel, japonais, allemand, français et coréen pour PC et Android."
+      },
+      "ko": {
+        "Name": "다국어 언어 팩",
+        "Summary": "PC 및 Android 클라이언트용 중국어 번체, 일본어, 독일어, 프랑스어, 한국어 번역입니다."
       }
     }
   },
@@ -33,7 +49,11 @@
   },
   "dependencies": [],
   "languages": [
-    "zh-Hant"
+    "zh-Hant",
+    "ja",
+    "de",
+    "fr",
+    "ko"
   ],
   "required_capabilities": [
     "plugin_languages.v1",
@@ -46,6 +66,42 @@
       "locale": "zh-Hant",
       "name": "繁體中文",
       "fallback": "zh",
+      "direction": "ltr",
+      "strings": {}
+    },
+    {
+      "kind": "ffmpegpp.language",
+      "schema_version": 1,
+      "locale": "ja",
+      "name": "日本語",
+      "fallback": "en",
+      "direction": "ltr",
+      "strings": {}
+    },
+    {
+      "kind": "ffmpegpp.language",
+      "schema_version": 1,
+      "locale": "de",
+      "name": "Deutsch",
+      "fallback": "en",
+      "direction": "ltr",
+      "strings": {}
+    },
+    {
+      "kind": "ffmpegpp.language",
+      "schema_version": 1,
+      "locale": "fr",
+      "name": "Français",
+      "fallback": "en",
+      "direction": "ltr",
+      "strings": {}
+    },
+    {
+      "kind": "ffmpegpp.language",
+      "schema_version": 1,
+      "locale": "ko",
+      "name": "한국어",
+      "fallback": "en",
       "direction": "ltr",
       "strings": {}
     }
