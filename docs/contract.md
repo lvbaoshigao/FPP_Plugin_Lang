@@ -1,10 +1,10 @@
 # 多语言插件接口契约
 
-本契约对应插件 `1.1.0-preview.1`，依据相邻 PC Flutter、PC Qt 和 Android 原生客户端的 `6.0.0-beta3` 源码审查。声明值见 [manifest.template.json](../manifest.template.json) 和 [compatibility.json](../compatibility.json)；实际测试结果见 [verification.md](verification.md)。
+本契约对应插件 `1.1.0-preview.2`，依据相邻 PC Flutter、PC Qt 和 Android 原生客户端的 `6.0.0-beta3` 源码审查。声明值见 [manifest.template.json](../manifest.template.json) 和 [compatibility.json](../compatibility.json)；实际测试结果见 [verification.md](verification.md)。
 
 ## 清单与包结构
 
-插件保留 ID `io.github.lvbaoshigao.fpp.language-zh-hant`，让旧繁体中文包通过同 ID 替换升级。显示名称为多语言包，`Basic_info.Version=1.1.0-preview.1`、`IsPreview=true`。清单协议和插件 API 均为版本 1，客户端约束为 `app_version="=6.0.0-beta3"`，同时要求 `plugin_languages.v1`、`language_packs.v1`。版本约束不等于全部平台已实际验收。
+插件 ID 为 `io.github.lvbaoshigao.fpp.multilingual`。它与旧 ID `io.github.lvbaoshigao.fpp.language-zh-hant` 属于不同安装身份；新版不会自动替换旧包或迁移已保存的选择。安装前应停用或卸载旧包，导入并启用新版后重新选择应用语言。显示名称为多语言包，`Basic_info.Version=1.1.0-preview.2`、`IsPreview=true`。清单协议和插件 API 均为版本 1，客户端约束为 `app_version="=6.0.0-beta3"`，同时要求 `plugin_languages.v1`、`language_packs.v1`。版本约束不等于全部平台已实际验收。
 
 安装包为 `.fppplugin` ZIP，仅有根 `manifest.json`；没有 WASM、入口程序、节点或附加文件。`dependencies=[]`，文件权限 `read=false`、`write=false`，`network=[]`。宿主负责读取包与保存安装状态，插件本身不执行文件或网络操作。
 

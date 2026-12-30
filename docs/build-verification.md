@@ -1,6 +1,6 @@
 # 构建与复核方法
 
-本页说明多语言包 `1.1.0-preview.1` 的重现方法。实际执行日期、成品指纹、测试结果及限制统一记录于 [verification.md](verification.md)，本页不沿用旧繁体中文单语言包的历史结果。
+本页说明多语言包 `1.1.0-preview.2` 的重现方法。实际执行日期、成品指纹、测试结果及限制统一记录于 [verification.md](verification.md)，本页不沿用旧繁体中文单语言包的历史结果。
 
 ## 环境与入口
 
@@ -9,15 +9,15 @@
 ```sh
 python3 -B tools/build.py
 python3 -B -m unittest discover -s tests -v
-python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.2.fppplugin
 ```
 
 构建默认选择相邻 `../FFmpeg_plus_plus/plugin_sdk`。可用 `FPP_SDK_ROOT` 或 `--sdk-root` 覆盖；显式参数优先。三个客户端 SDK 均有受审查的指纹，可分别复核既有成品：
 
 ```sh
-python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus/plugin_sdk --check --output dist/multilingual-1.1.0-preview.1.fppplugin
-python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-qt-ui-port/plugin_sdk --check --output dist/multilingual-1.1.0-preview.1.fppplugin
-python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-mobile_UI/plugin_sdk --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus/plugin_sdk --check --output dist/multilingual-1.1.0-preview.2.fppplugin
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-qt-ui-port/plugin_sdk --check --output dist/multilingual-1.1.0-preview.2.fppplugin
+python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-mobile_UI/plugin_sdk --check --output dist/multilingual-1.1.0-preview.2.fppplugin
 ```
 
 首次使用时先运行普通构建生成根清单及成品，再执行 `--check`。SDK checkout 可以位于其他目录，指纹只约束文件内容。锁文件见 [sdk.lock.json](../sdk.lock.json)；发现新指纹时先审查差异。工具不会自行下载 SDK 或依赖。
@@ -32,7 +32,7 @@ python3 -B tools/build.py --sdk-root ../FFmpeg_plus_plus-mobile_UI/plugin_sdk --
 4. 在系统临时目录通过真实 SDK `build_plugin.py --self-test` 连续生成两个 ZIP，验证条目、清单与来源一致，比较全部字节。
 5. 再次装配来源以检测构建期间的输入变化，全部成功后原子写入生成的根清单、安装包与构建信息。
 
-默认安装包为 `dist/multilingual-1.1.0-preview.1.fppplugin`。安装 ZIP 只有紧凑的 `manifest.json`；仓库根清单为便于审查的缩进 JSON，两者内容相同。`.build-info.json` 包含插件版本、客户端声明、语言和键数、来源及 SDK 指纹、成品指纹、Python 和 zlib 版本。
+默认安装包为 `dist/multilingual-1.1.0-preview.2.fppplugin`。安装 ZIP 只有紧凑的 `manifest.json`；仓库根清单为便于审查的缩进 JSON，两者内容相同。`.build-info.json` 包含插件版本、客户端声明、语言和键数、来源及 SDK 指纹、成品指纹、Python 和 zlib 版本。
 
 `--check` 复核仓库根清单，并在临时目录双重建。指定 `--output` 时还会读取既有 ZIP，与维护来源及新构建比较；不更新项目文件。普通构建的 `--output` 可指定新的 `.fppplugin` 路径。
 

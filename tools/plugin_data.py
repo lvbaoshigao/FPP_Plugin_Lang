@@ -8,7 +8,7 @@ import re
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN_ID = "io.github.lvbaoshigao.fpp.language-zh-hant"
+PLUGIN_ID = "io.github.lvbaoshigao.fpp.multilingual"
 HOST_VERSION = "6.0.0-beta3"
 LOCALES = {
     "zh-Hant": ("繁體中文", "zh"),

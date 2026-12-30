@@ -1,6 +1,6 @@
 # FFmpeg_plus_plus 多语言包
 
-为 FFmpeg_plus_plus 的 PC 和 Android 客户端提供繁体中文、日语、德语、法语和韩语翻译。当前插件版本为 **1.1.0-preview.1**，每种语言包含 **329 项**，共 1,645 项译文；覆盖已审查的语言接口，宿主尚未开放翻译接口的硬编码文本仍可能显示简体中文或英语。
+为 FFmpeg_plus_plus 的 PC 和 Android 客户端提供繁体中文、日语、德语、法语和韩语翻译。当前插件版本为 **1.1.0-preview.2**，每种语言包含 **329 项**，共 1,645 项译文；覆盖已审查的语言接口，宿主尚未开放翻译接口的硬编码文本仍可能显示简体中文或英语。
 
 [English](README.en.md) · [接口契约](docs/contract.md) · [验证记录](docs/verification.md) · [MIT 许可证](LICENSE)
 
@@ -24,16 +24,16 @@
 
 清单采用 `format_version=1`、`api_version=1`，要求 `plugin_languages.v1`、`language_packs.v1`，客户端版本约束为 **`app_version: "=6.0.0-beta3"`**。版本匹配后仍须具备两项能力。兼容声明的机器可读版本见 [compatibility.json](compatibility.json)。
 
-插件沿用 `io.github.lvbaoshigao.fpp.language-zh-hant`，便于将原繁体中文包升级为本多语言包。ID 中保留旧名称，显示名称已改为“多语言包”。
+插件 ID 为 `io.github.lvbaoshigao.fpp.multilingual`，显示名称为“多语言包”。旧包 ID `io.github.lvbaoshigao.fpp.language-zh-hant` 与新版不同，不会自动替换或迁移；请先停用或卸载旧包，再导入、启用新版并重新选择应用语言，避免相同 locale 的贡献冲突。
 
 ## 安装和切换
 
-1. 从源码构建或取得 `multilingual-1.1.0-preview.1.fppplugin`。
-2. 在客户端设置中开启插件系统，进入插件管理，导入文件。已有旧版繁体中文包时，核对同 ID 替换提示。
+1. 从源码构建或取得 `multilingual-1.1.0-preview.2.fppplugin`。
+2. 在客户端设置中开启插件系统，进入插件管理；已安装旧 ID 包时先停用或卸载，再导入新版文件。
 3. 核对版本和语言贡献，启用本包，并按宿主提示确认预览版。`IsPreview=true`，仅导入不会自动启用或切换语言。
 4. 回到“应用语言”或“界面语言”，选择“繁體中文”“日本語”“Deutsch”“Français”或“한국어”。
 
-“插件语言”用于插件名称、简介等显示信息，和应用界面语言可以分别设置。要切换整个应用，请操作应用语言选择器。Qt 和 Kotlin Android 原生客户端内部保存 `plugin:<id>/<locale>`，例如 `plugin:io.github.lvbaoshigao.fpp.language-zh-hant/ja`；正常使用只需选择语言名称，无须手动编辑配置。
+“插件语言”用于插件名称、简介等显示信息，和应用界面语言可以分别设置。要切换整个应用，请操作应用语言选择器。Qt 和 Kotlin Android 原生客户端内部保存 `plugin:<id>/<locale>`，例如 `plugin:io.github.lvbaoshigao.fpp.multilingual/ja`；正常使用只需选择语言名称，无须手动编辑配置。
 
 停用或移除本包后，相应语言贡献不可用，客户端按自身规则回退到内置语言。若没有出现选项，检查插件总开关、本包启用状态、预览版确认和客户端兼容性。包内不附带字体；日文、韩文等字符的显示依赖设备或宿主选用的字体，缺字时请选择支持该语言的字体。
 
@@ -44,7 +44,7 @@
 ```sh
 python3 -B tools/build.py
 python3 -B -m unittest discover -s tests -v
-python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.2.fppplugin
 ```
 
 默认使用相邻的 `../FFmpeg_plus_plus/plugin_sdk`。可通过 `FPP_SDK_ROOT` 或优先级更高的 `--sdk-root` 指定 SDK。三个相邻客户端仓库的已审查 SDK 指纹均受支持，例如：
@@ -59,7 +59,7 @@ Windows 可使用 `py -3`，PowerShell 可设置 `$env:FPP_SDK_ROOT = 'C:/path/t
 构建校验五种语言的键、非空文本、占位符、清单和大小预算，调用真实 SDK 的 `build_plugin.py --self-test` 两次并比较完整 ZIP 字节，成功后才更新：
 
 - [manifest.json](manifest.json)：供宿主读取的生成清单，应随源码提交。
-- `dist/multilingual-1.1.0-preview.1.fppplugin`：可导入的安装包。
+- `dist/multilingual-1.1.0-preview.2.fppplugin`：可导入的安装包。
 - 同目录的 `.build-info.json`：来源、SDK 和成品指纹，以及构建环境信息。
 
 `--check` 在临时目录重建，核对根清单；附带 `--output` 时同时核对已有成品，不写回项目文件。安装 ZIP 只有根 `manifest.json`，译文全部内联。包不包含执行代码、WASM、节点或字体；不请求文件读写或网络权限，也没有运行时依赖。构建方法详见[构建说明](docs/build-verification.md)。

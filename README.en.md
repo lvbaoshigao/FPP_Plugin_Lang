@@ -1,6 +1,6 @@
 # FFmpeg_plus_plus Multilingual Language Pack
 
-Provides Traditional Chinese, Japanese, German, French and Korean translations for the FFmpeg_plus_plus PC and Android clients. Plugin version **1.1.0-preview.1** contains **329 entries per language**, or 1,645 translations in total. It covers the reviewed language interfaces; hardcoded host text outside those interfaces may still appear in Simplified Chinese or English.
+Provides Traditional Chinese, Japanese, German, French and Korean translations for the FFmpeg_plus_plus PC and Android clients. Plugin version **1.1.0-preview.2** contains **329 entries per language**, or 1,645 translations in total. It covers the reviewed language interfaces; hardcoded host text outside those interfaces may still appear in Simplified Chinese or English.
 
 [简体中文](README.md) · [Interface contract](docs/contract.md) · [Verification record](docs/verification.md) · [MIT license](LICENSE)
 
@@ -24,16 +24,16 @@ Each language contains the official SDK’s 302 entries and 27 additional Qt ent
 
 The manifest uses `format_version=1` and `api_version=1`, requires `plugin_languages.v1` and `language_packs.v1`, and declares **`app_version: "=6.0.0-beta3"`**. The client must satisfy both the version constraint and required capabilities. [compatibility.json](compatibility.json) provides the same compatibility declaration as structured data.
 
-The plugin keeps its original ID, `io.github.lvbaoshigao.fpp.language-zh-hant`, so installations of the previous Traditional Chinese pack can upgrade to this multilingual pack. Its displayed name is now “Multilingual Language Pack.”
+The plugin ID is `io.github.lvbaoshigao.fpp.multilingual`, displayed as “Multilingual Language Pack.” The old ID, `io.github.lvbaoshigao.fpp.language-zh-hant`, is a separate plugin identity and is not replaced or migrated automatically. Disable or uninstall the old pack before importing and enabling this version, then select the application language again to avoid duplicate locale contributions.
 
 ## Install and select a language
 
-1. Build or obtain `multilingual-1.1.0-preview.1.fppplugin`.
-2. Enable the client’s plugin system, open plugin management and import the file. When upgrading the old Traditional Chinese pack, review the replacement prompt for the same ID.
+1. Build or obtain `multilingual-1.1.0-preview.2.fppplugin`.
+2. Enable the client’s plugin system and open plugin management. If the old ID is installed, disable or uninstall it before importing the new file.
 3. Check the version and language contributions, enable the pack and acknowledge the host’s preview prompt. The manifest has `IsPreview=true`; importing alone does not enable the pack or select a language.
 4. Open Application Language or Interface Language and choose 繁體中文, 日本語, Deutsch, Français or 한국어.
 
-Plugin Language controls display information such as plugin names and summaries independently. Use the application language selector to change the application interface. The Qt and native Android clients store selections as `plugin:<id>/<locale>`, for example `plugin:io.github.lvbaoshigao.fpp.language-zh-hant/ja`; choose the visible name in normal use rather than editing settings manually.
+Plugin Language controls display information such as plugin names and summaries independently. Use the application language selector to change the application interface. The Qt and native Android clients store selections as `plugin:<id>/<locale>`, for example `plugin:io.github.lvbaoshigao.fpp.multilingual/ja`; choose the visible name in normal use rather than editing settings manually.
 
 Disabling or removing the pack makes its contributions unavailable, and the client follows its built-in fallback rules. If options are missing, check the plugin-system switch, the pack’s enabled state, preview acknowledgement and client compatibility. Fonts are supplied by the device or selected in the host. This pack includes no fonts; choose a font with the required glyph coverage if Japanese, Korean or other text renders incorrectly.
 
@@ -44,7 +44,7 @@ Requires **Python 3.9+, its standard library and an FPP plugin SDK with approved
 ```sh
 python3 -B tools/build.py
 python3 -B -m unittest discover -s tests -v
-python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.1.fppplugin
+python3 -B tools/build.py --check --output dist/multilingual-1.1.0-preview.2.fppplugin
 ```
 
 The default SDK is the neighboring `../FFmpeg_plus_plus/plugin_sdk`. Set `FPP_SDK_ROOT` or pass the higher-priority `--sdk-root` to use another location. Approved SDK fingerprints cover all three neighboring client repositories, for example:
@@ -59,7 +59,7 @@ On Windows, `py -3` can replace `python3`. In PowerShell, set `$env:FPP_SDK_ROOT
 The build validates all five key sets, nonempty translations, placeholders, manifest fields and size limits. It runs the real SDK’s `build_plugin.py --self-test` twice and compares complete ZIP bytes. Only successful validation and identical builds update:
 
 - [manifest.json](manifest.json), the generated host manifest to commit with the source.
-- `dist/multilingual-1.1.0-preview.1.fppplugin`, the installable package.
+- `dist/multilingual-1.1.0-preview.2.fppplugin`, the installable package.
 - An adjacent `.build-info.json`, recording source, SDK and package fingerprints and the build environment.
 
 `--check` rebuilds in a temporary directory and checks the root manifest. With `--output`, it also verifies the existing package without updating project files. The installation ZIP contains only a root `manifest.json` with inline translations. It includes no executable code, WASM, nodes or fonts, requests no file or network permissions, and has no runtime dependencies. See the [build procedure](docs/build-verification.md).

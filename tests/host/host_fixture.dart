@@ -8,9 +8,9 @@ import 'package:ffmpegpp_gui/plugins/plugin_manifest.dart';
 import 'package:ffmpegpp_gui/plugins/plugin_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const packageName = 'multilingual-1.1.0-preview.1.fppplugin';
+const packageName = 'multilingual-1.1.0-preview.2.fppplugin';
 const expectedPackageSha256 =
-    '7f16fbbcb99f66fd894f24e1f8902a3fd342fa67efbeda987efa3f52ec9aef4f';
+    '0717ea514e5019ffb789255b2cbef07d59d62f0a45a081cd8d6d8ad4c231233b';
 const hostVersion = '6.0.0-beta3';
 
 class HostFixture {
