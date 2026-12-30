@@ -5,7 +5,7 @@
   "app_version": "=6.0.0-beta3",
   "Basic_info": {
     "Name": "多语言包",
-    "Version": "1.1.0-preview.2",
+    "Version": "1.2.0-preview.1",
     "IsPreview": true,
     "Summary": "为 PC 与 Android 客户端提供繁体中文、日语、德语、法语和韩语翻译。",
     "Author": "FPP Language Pack Contributors",

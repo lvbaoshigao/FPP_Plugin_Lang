@@ -1,6 +1,78 @@
 # 多语言插件验证记录
 
-## 1.1.0-preview.2 身份调整（2026-12-30）
+## 1.2.0-preview.1（2026-12-30）
+
+本轮完成繁体中文、日语、德语、法语和韩语的 Qt 完整词库：每种语言 **2,433 项**，五个单语言 Qt 包共 **12,165 项**。通用包保持每种 329 项、共 1,645 项，供 Flutter PC、Kotlin Android 及旧 Qt 接口使用。目标客户端均为 `6.0.0-beta3`；Qt 完整包额外要求 `qt_ui_strings.v1`，须配套本轮更新的 Qt 客户端。
+
+本次修改了相邻 Qt 客户端的产品源码，包括完整词库查询、动态语言切换、模板参数保护、标准按钮、节点库、属性表单及设置/队列/AI/项目等调用点；下文旧版本“未修改客户端源码”的记录只描述当时的历史验证。没有修改 Flutter 或 Kotlin 客户端产品源码。旧 90 标签探针仅验证旧接口，不再作为整个 Qt 界面已完成翻译的证据。
+
+配套 Qt 客户端本地提交为 `d5b6c8bc63bb65bde858c2a3b0386c8154a640c7`。本记录中的完整包测试和 Linux 编译产物对应此提交的源码。
+
+### 安装包与大小
+
+文件名均以 `-1.2.0-preview.1.fppplugin` 结尾；安装 ZIP 只包含根 `manifest.json`，无执行代码。
+
+| 文件前缀 | ZIP 字节 | SHA-256 |
+| --- | ---: | --- |
+| `multilingual` | 25,731 | `3b078d6d5a959a5a71ec4499c4c299e8ddea597f44937df9f83b0c8292095d9d` |
+| `qt-zh-Hant` | 62,055 | `03d8c91b7974eb52fbd478b718060ae4b24e14369dc7840647a2593e75db941f` |
+| `qt-ja` | 69,731 | `9c3fa3c8ac2649ece221a2b4d1d59758b78362e39f790649bc6a6227c7a85b9a` |
+| `qt-de` | 66,210 | `a7dae0aef4d52e50651a998f174ba4d14039870f32e9aa8dbdbab3c509a2bd4a` |
+| `qt-fr` | 66,591 | `51e9ffa107f46e028a93d107d470f7d5fe597b8ba817b8497b193d859df1266b` |
+| `qt-ko` | 64,316 | `9bf3971c97cbb389ebf6668b0a9b0f30e7250dc47159a3a329892035217c0506` |
+
+五个 Qt 字符串字典的紧凑 UTF-8 大小依次为 139,249、195,442、172,842、179,632、178,631 字节，全部满足原有 192 KiB 上限；各清单的紧凑版和缩进版均在 256 KiB 内。日语字典只余 1,166 字节预算，后续扩充必须继续检查大小。Qt 包仅含 Qt 专用哈希键，不重复放入 329 个通用键。
+
+### 数据、真实安装与界面回归
+
+| 检查 | 结果 |
+| --- | --- |
+| Python 数据及构建回归 | 26 项全部通过 |
+| Qt 词表与编译客户端目录 | 2,433 项键、规范中文和英文精确一致 |
+| 五个 Qt 包重复构建 | 每包真实 SDK 连续构建两次，完整字节相同；`--check` 通过 |
+| 通用包重复构建 | 与根清单、最终 ZIP 和固定 SHA-256 一致 |
+| Qt 完整包真实安装与切换 | 5 种语言、24,330 次逐条核对、同一控件树 10 次切换全部通过 |
+| Qt 语言运行时回归 | 6 项全部通过 |
+| Qt 设置完整回归 | 137 项全部通过，包含 640px / 18pt 布局回归 |
+| Qt 主窗口回归 | 46 项全部通过 |
+| Qt 节点库回归 | 34 项全部通过 |
+| Qt 属性面板回归 | 19 项全部通过 |
+| Qt 编辑器受影响用例 | 文件、草稿、校验、状态显示等 42 项全部通过 |
+| Flutter 通用包宿主及设置 | 26 项全部通过，读取本版实际 ZIP |
+| Qt 通用包清单 / Kotlin JVM | 各验证 5 种语言、1,645 项译文，通过 |
+| 更新 Qt 对通用包的兼容回归 | 450 次旧标签核对及实际安装、启停、重启用、卸载全部通过 |
+
+完整包探针链接最终编译的 Qt 客户端库，安装并启用五个真实 ZIP，不以源码 JSON 代替安装结果。检查涵盖标签、无障碍名称、占位符和不透明路径参数、组合框、页签、标准按钮、实际属性面板及图数据不变、运行环境设置状态的重新翻译、窄面板按钮换行，以及后台线程查询翻译时切换语言。布局断言在真实滚动容器中等待语言事件和布局请求处理完毕后执行。
+
+```text
+QT_COMPLETE_PASS locales=5 catalog_entries=2433 actual_hash_checks=24330 live_tree_switches=10 templates_paths_combos_tabs_standard_buttons=pass
+```
+
+重跑命令：
+
+```sh
+python3 -B tools/extract_qt_catalog.py --check
+python3 -B tools/build_qt.py --all --check
+python3 -B tools/build.py --check --output dist/multilingual-1.2.0-preview.1.fppplugin
+python3 -B -m unittest discover -s tests -v
+python3 -B tools/check_complete_qt.py \
+  --qt-build /tmp/ffpp-parity.PwidCSeF/qt \
+  --build-dir /data/tmp/fpp-complete-qt-verification
+python3 -B tools/check_native_hosts.py \
+  --package dist/multilingual-1.2.0-preview.1.fppplugin \
+  --qt-build /tmp/ffpp-parity.PwidCSeF/qt \
+  --build-dir /data/tmp/fpp-lang-1.2-native
+```
+
+### 客户端编译与边界
+
+Linux x86_64 / Qt 6.8.2 下成功编译 `ffmpegpp_qt`、`ffmpegpp_language_pack_test`、`ffmpegpp_settings_test`、`ffmpegpp_library_tests`、`ffmpegpp_app_test`、`ffmpegpp_editor_test`，并用 CMake 安装生成包含后端、Qt 依赖和平台插件的可搬移目录。随包包含 `zh_CN`、`zh_TW`、`ja`、`de`、`fr`、`ko` 六份 Qt 标准控件目录。最终安装目录的 `--smoke-exit`、`--network-check`、`--backend-check` 均以 0 退出，TLS 后端可加载，实际后端 ping 返回 `pong=true`。
+
+编译目录、依赖、日志、安装状态、交付产物与 agent 工作文件均位于仓库外；插件仓库 `dist/` 和 agent 工作目录保持 Git 排除。Qt 规范中英文参考的原始许可保留于 `LICENSES/FPP-Qt-SOURCE.txt`，不能将其概括为 SDK 的 MIT 许可。
+
+本轮编译的是 Linux 客户端和六个插件包，未生成 Windows/macOS 客户端或 Android APK。Qt 检查使用 offscreen，Kotlin 使用实际 JVM 解析和语言选择代码；未执行 Windows/macOS 原生 GUI、Android 真机或各系统字体、文件选择器的完整验收。翻译覆盖以已审查的 2,433 项 Qt 词库及 329 项通用接口为准，用户数据、第三方插件文本及原始后端诊断保留原文，不声明 iOS 支持。
+
+## 1.1.0-preview.2 历史身份调整（2026-12-30）
 
 本版本将插件 ID 改为 `io.github.lvbaoshigao.fpp.multilingual`，名称仍为“多语言包”。旧 ID `io.github.lvbaoshigao.fpp.language-zh-hant` 与新版是不同安装身份；请先停用或卸载旧包，再导入、启用新版并重新选择应用语言。宿主不会自动替换旧包或迁移已保存的语言选择。五种语言的译文、权限及宿主版本范围保持不变。
 

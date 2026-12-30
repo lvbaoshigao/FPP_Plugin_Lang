@@ -27,7 +27,7 @@ void main() {
     expect(fixture.contents.compressedSize, fixture.bytes.length);
     expect(fixture.contents.expandedSize, lessThan(256 * 1024));
     expect(manifest.id, 'io.github.lvbaoshigao.fpp.multilingual');
-    expect(manifest.version, '1.1.0-preview.2');
+    expect(manifest.version, '1.2.0-preview.1');
     expect(manifest.isPreview, isTrue);
     expect(manifest.appVersion, '=6.0.0-beta3');
     expect(manifest.supportsAppVersion(hostVersion), isTrue);

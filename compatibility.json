@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "plugin_version": "1.1.0-preview.2",
+  "plugin_version": "1.2.0-preview.1",
   "app_version": "=6.0.0-beta3",
   "required_capabilities": [
     "plugin_languages.v1",
@@ -35,7 +35,7 @@
         "linux",
         "macos"
       ],
-      "translation_interface": "language_keys.inc: 90 labels / 86 distinct static keys"
+      "translation_interface": "Universal: 90 legacy labels; complete Qt packs: full canonical UI catalog with qt_ui_strings.v1"
     },
     {
       "id": "android-native",
@@ -51,5 +51,21 @@
     "Covers all reviewed language keys, not every hardcoded UI string.",
     "Platform lists describe source targets; see docs/verification.md for executed tests.",
     "iOS and unrelated releases are not verified."
-  ]
+  ],
+  "qt_ui": {
+    "required_capabilities": [
+      "plugin_languages.v1",
+      "language_packs.v1",
+      "qt_ui_strings.v1"
+    ],
+    "source_directory": "FFmpeg_plus_plus-qt-ui-port",
+    "version": "6.0.0-beta3",
+    "requires_updated_host": true,
+    "package_id_pattern": "io.github.lvbaoshigao.fpp.multilingual.qt.<lowercase-locale>",
+    "catalog": "reference/qt-strings.json",
+    "locales_directory": "qt-locales",
+    "packaging": "one language per package; Qt-only hashed keys; standard 192 KiB strings and 256 KiB manifest limits",
+    "qt_keys_per_locale": 2433,
+    "total_keys_per_locale": 2433
+  }
 }
